@@ -2,6 +2,22 @@
 
 跨 Agent 通用的前端 UI / 视觉效果 Skills 集合，遵循开放 Agent Skills 规范（`skills/<name>/SKILL.md`）。
 
+## 效果预览
+
+在线交互演示（开启 GitHub Pages 后可用）：[https://clippers1.github.io/ui-skills/](https://clippers1.github.io/ui-skills/)
+
+> 如尚未开启 GitHub Pages，可在仓库 **Settings → Pages → Build and deployment** 中选择 **Deploy from a branch**，分支选 **`main`**、目录选 **`/docs`** 保存，约 1 分钟后即可访问。
+
+### 浅色液态玻璃（Light Glass）
+
+![WebGL Liquid Glass Light Preview](./assets/preview-light.jpg)
+
+### 深色烟熏玻璃（Dark Glass）
+
+![WebGL Liquid Glass Dark Preview](./assets/preview-dark.jpg)
+
+---
+
 ## 包含技能
 
 ### `webgl-liquid-glass`

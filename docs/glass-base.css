@@ -1,0 +1,67 @@
+/* WebGL Liquid Glass base CSS contract */
+
+:root {
+  --glass-fallback-bg: rgba(255, 255, 255, 0.54);
+  --glass-fallback-brd: rgba(255, 255, 255, 0.68);
+  --glass-fallback-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 20px 44px -20px rgba(15, 23, 42, 0.25);
+
+  /* Keep nested elements translucent so they do not mask the underlying WebGL glass */
+  --glass-sub-bg: rgba(255, 255, 255, 0.14);
+  --glass-sub-brd: rgba(255, 255, 255, 0.44);
+  --ease-glass: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="dark"] {
+  --glass-fallback-bg: rgba(16, 23, 38, 0.64);
+  --glass-fallback-brd: rgba(255, 255, 255, 0.16);
+  --glass-fallback-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 24px 54px -20px rgba(0, 0, 0, 0.65);
+
+  --glass-sub-bg: rgba(255, 255, 255, 0.045);
+  --glass-sub-brd: rgba(255, 255, 255, 0.14);
+}
+
+#glass-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+
+.has-webgl #glass-canvas {
+  opacity: 1;
+}
+
+[data-glass] {
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+[data-glass-hot] {
+  transition: transform 0.38s var(--ease-glass);
+}
+
+[data-glass-hot]:hover {
+  transform: translateY(-2px);
+}
+
+[data-glass-hot]:active {
+  transform: translateY(0) scale(0.996);
+}
+
+html:not(.has-webgl) [data-glass] {
+  background: var(--glass-fallback-bg);
+  border-color: var(--glass-fallback-brd);
+  box-shadow: var(--glass-fallback-shadow);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-glass-hot] { transition: none !important; }
+  [data-glass-hot]:hover { transform: none; }
+}

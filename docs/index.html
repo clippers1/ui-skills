@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#dfe7f0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>WebGL Liquid Glass · 液态毛玻璃示例</title>
+    <link rel="stylesheet" href="./glass-base.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('ui-skills-glass-theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <canvas id="glass-canvas" aria-hidden="true"></canvas>
+
+    <main class="wrap">
+      <header class="topbar">
+        <div class="brand-pill" data-glass data-glass-hot data-glass-strength="0.85">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>WebGL Liquid Glass</span>
+        </div>
+
+        <nav class="nav-group" aria-label="演示操作">
+          <a
+            class="pill-btn"
+            data-glass
+            data-glass-hot
+            data-glass-strength="0.85"
+            href="https://github.com/clippers1/ui-skills"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <button
+            id="theme-toggle"
+            class="pill-btn"
+            data-glass
+            data-glass-hot
+            data-glass-strength="0.85"
+            type="button"
+            aria-label="切换浅色或深色玻璃主题"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <span id="theme-label">深色玻璃</span>
+          </button>
+        </nav>
+      </header>
+
+      <section class="hero-card" data-glass data-glass-hot data-glass-strength="1">
+        <div class="hero-head">
+          <div>
+            <span class="tag">webgl-liquid-glass</span>
+            <h1>高通透液态毛玻璃实时演示</h1>
+            <p class="lead">移动鼠标感受液态光晕，点击任意处触发水波纹，拖动参数实时对比边缘折射与玻璃通透度。</p>
+          </div>
+          <div class="status-chip">
+            <span id="render-mode">WebGL 实时着色</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <label class="control-tile">
+            <span class="control-meta">
+              <span>玻璃遮罩浓度</span>
+              <strong id="tint-val">0.29</strong>
+            </span>
+            <input id="tint-range" type="range" min="0.12" max="0.6" step="0.01" value="0.29" />
+          </label>
+
+          <label class="control-tile">
+            <span class="control-meta">
+              <span>边缘折射强度</span>
+              <strong id="warp-val">1.00×</strong>
+            </span>
+            <input id="warp-range" type="range" min="0" max="1.6" step="0.05" value="1" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card-list" aria-label="特性卡片示例">
+        <article class="feature-row" data-glass data-glass-hot data-glass-strength="1">
+          <div class="row-num">01</div>
+          <div class="row-body">
+            <span class="chip">Optical Bevel</span>
+            <h2>圆角边缘径向折射</h2>
+            <p>卡片边缘约 26px 区域沿中心径向做 0.28 回拉折射，让云层、树叶与景物轮廓顺着圆角自然包裹弯曲，呈现真实厚玻璃倒角质感。</p>
+          </div>
+        </article>
+
+        <article class="feature-row" data-glass data-glass-hot data-glass-strength="1">
+          <div class="row-num">02</div>
+          <div class="row-body">
+            <span class="chip">Retina Fresnel</span>
+            <h2>物理像素级发丝亮边与模糊反差</h2>
+            <p>抗锯齿（0.75px）与顶部偏置 Fresnel 高光均按物理像素计算，同时让背景轻度散焦、玻璃内部保留 2.8px 清澈采样，既通透又保文字清晰。</p>
+          </div>
+        </article>
+
+        <article class="feature-row" data-glass data-glass-hot data-glass-strength="1">
+          <div class="row-num">03</div>
+          <div class="row-body">
+            <span class="chip">Zero Dependency</span>
+            <h2>零依赖 · 按需休眠 · 自动降级</h2>
+            <p>单文件原生 ES Module，动效收敛后自动停止 requestAnimationFrame 零功耗驻留；遇到不支持 WebGL 的环境自动回退到原生 CSS backdrop-filter。</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>
