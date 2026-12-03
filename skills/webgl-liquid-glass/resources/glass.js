@@ -387,6 +387,7 @@ export function initLiquidGlass({
     },
     themeCur: structuredClone(presets[initialKey]),
     themeTarget: structuredClone(presets[initialKey]),
+    themeSettled: true,
     rafId: 0,
     lastTime: 0,
     pendingFrames: 24,
@@ -394,6 +395,11 @@ export function initLiquidGlass({
     contextLost: false,
     destroyed: false,
   };
+
+  for (let i = 0; i < TRAIL_LEN; i++) {
+    state.trailData[i * 4 + 2] = 74 - i * 8;
+    state.trailData[i * 4 + 3] = 1 - i * 0.16;
+  }
 
   const uploadTexture = (source) => {
     if (state.destroyed) return;
@@ -538,9 +544,16 @@ export function initLiquidGlass({
     state.lastTime = now;
     resize();
 
-    const themeMoving = themeDiff(state.themeCur, state.themeTarget) > 0.002;
-    if (themeMoving) lerpTheme(state.themeCur, state.themeTarget, 1 - Math.exp(-dt / 130));
-    else state.themeCur = structuredClone(state.themeTarget);
+    let themeMoving = false;
+    if (!state.themeSettled) {
+      themeMoving = themeDiff(state.themeCur, state.themeTarget) > 0.002;
+      if (themeMoving) {
+        lerpTheme(state.themeCur, state.themeTarget, 1 - Math.exp(-dt / 130));
+      } else {
+        state.themeCur = structuredClone(state.themeTarget);
+        state.themeSettled = true;
+      }
+    }
 
     const { count, animating } = syncPanels(dt);
     const liqMoving = updateLiquid(dt);
@@ -550,8 +563,6 @@ export function initLiquidGlass({
       const b = i * 4;
       state.trailData[b] = state.liquid.trail[i].x;
       state.trailData[b + 1] = state.liquid.trail[i].y;
-      state.trailData[b + 2] = 74 - i * 8;
-      state.trailData[b + 3] = 1 - i * 0.16;
     }
 
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -662,6 +673,7 @@ export function initLiquidGlass({
     setTheme: (theme) => {
       const key = theme === 'dark' ? 'dark' : 'light';
       state.themeTarget = structuredClone(presets[key]);
+      state.themeSettled = false;
       schedule(24);
     },
     destroy: () => {
